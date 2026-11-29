@@ -1,350 +1,1893 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cuaderno Digital - Control de Fiados</title>
-  <style>
-    :root {
-      --bg: #f4f5f7;
-      --card: #ffffff;
-      --text: #182026;
-      --muted: #5c7080;
-      --primary: #137cbd;
-      --primary-dark: #106ba3;
-      --success: #0d8050;
-      --danger: #c23030;
-      --border: #dce0e5;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    .container { max-width: 680px; margin: 0 auto; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    h1, h2, h3 { margin: 0 0 10px 0; }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #e1e8ed;
-      color: var(--text);
-      font-weight: 600;
-    }
-    .badge.ok { background: #d3f0e2; color: var(--success); }
-    .badge.warn { background: #fde2e1; color: var(--danger); }
-    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
-    input, select, button {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 15px;
-    }
-    button {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 12px;
-    }
-    button:hover { background: var(--primary-dark); }
-    button.secondary { background: #5c7080; }
-    button.danger { background: var(--danger); }
-    button.success { background: var(--success); }
-    button.small { width: auto; padding: 6px 10px; font-size: 13px; margin-top: 0; }
-    .row { display: flex; gap: 8px; }
-    .row > * { flex: 1; }
-    .cliente-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
-      background: #fafbfc;
-    }
-    .cliente-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .saldo { font-size: 17px; font-weight: 700; color: var(--danger); }
-    .saldo.cero { color: var(--success); }
-    .mov { font-size: 13px; color: var(--muted); margin-top: 6px; }
-    .hidden { display: none; }
-    .msg { font-size: 13px; margin-top: 8px; color: var(--muted); }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuaderno Digital - Control de Fiados</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Estilos exclusivos para impresión de Estado de Cuenta */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-report, #printable-report * {
+                visibility: visible;
+            }
+            #printable-report {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                padding: 20px !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 </head>
-<body>
-  <div class="container">
-    <div class="card">
-      <div class="topbar">
-        <div>
-          <h1>Cuaderno Digital</h1>
-          <div id="estadoConexion" class="msg">Conectando con Firebase...</div>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md no-print">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <!-- Marca -->
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white shadow-sm shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-base sm:text-lg leading-tight tracking-tight">Cuaderno Digital</h1>
+                        <p id="sync-status-label" class="text-xs text-slate-400">Sincronizando con Firebase...</p>
+                    </div>
+                </div>
+
+                <!-- Botones Reiniciar / Salir en móvil -->
+                <div class="flex items-center gap-1.5 md:hidden">
+                    <button type="button" id="btn-owner-logout-mobile" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs font-semibold border border-rose-700/50 transition">
+                        Salir
+                    </button>
+                    <button type="button" id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition">
+                        Reiniciar Demo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Controles de Navegación y Reinicio -->
+            <div class="flex items-center gap-2 self-stretch md:self-auto">
+                <div class="flex flex-1 md:flex-initial bg-slate-800 p-1 rounded-xl border border-slate-700">
+                    <button type="button" id="btn-role-owner" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 bg-emerald-600 text-white shadow">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614m-16.5 0a3.004 3.004 0 01-.621-4.72L4.318 3.44A1.5 1.5 0 015.378 3h13.243a1.5 1.5 0 011.06.44l1.19 1.189a3 3 0 01-.621 4.72m-13.5 8.65h3.75a.75.75 0 00.75-.75V13.5a.75.75 0 00-.75-.75H6.75a.75.75 0 00-.75.75v3.75c0 .415.336.75.75.75z" />
+                        </svg>
+                        <span>Modo Tienda (Admin)</span>
+                    </button>
+                    <button type="button" id="btn-role-client" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                        </svg>
+                        <span>Vista Cliente</span>
+                    </button>
+                </div>
+
+                <button type="button" id="btn-owner-logout-desktop" class="hidden md:flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-900/50 hover:bg-rose-800/70 text-rose-200 text-xs font-semibold border border-rose-700/50 transition">
+                    <span>Cerrar Sesión</span>
+                </button>
+
+                <button type="button" id="btn-reset-desktop" class="hidden md:flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                    </svg>
+                    <span>Reiniciar Demo</span>
+                </button>
+            </div>
         </div>
-        <button id="btnLogout" class="secondary small hidden" type="button">Cerrar sesión</button>
-      </div>
-    </div>
+    </header>
 
-    <!-- Pantalla de inicio de sesión -->
-    <div id="loginCard" class="card">
-      <h2>Acceso Administrador</h2>
-      <form id="loginForm">
-        <label for="emailInput">Correo electrónico</label>
-        <input id="emailInput" type="email" required placeholder="tu-correo@ejemplo.com" />
+    <!-- NOTIFICACIÓN TOAST FLOTANTE -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
-        <label for="passInput">Contraseña</label>
-        <input id="passInput" type="password" required placeholder="Tu contraseña" />
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: MODO TIENDA (ADMINISTRADOR CON FIREBASE AUTH)                -->
+    <!-- ===================================================================== -->
+    <main id="view-owner" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 fade-in">
 
-        <button type="submit">Iniciar sesión</button>
-      </form>
-      <div id="loginMsg" class="msg"></div>
-    </div>
-
-    <!-- Panel principal (solo visible para el UID administrador) -->
-    <div id="appCard" class="hidden">
-      <div class="card">
-        <h2>Nuevo cliente / fiado</h2>
-        <form id="nuevoClienteForm">
-          <label for="nombreCliente">Nombre del cliente</label>
-          <input id="nombreCliente" type="text" required placeholder="Ej. Juan Pérez" />
-
-          <div class="row">
-            <div>
-              <label for="montoInicial">Monto inicial (S/)</label>
-              <input id="montoInicial" type="number" step="0.10" min="0" value="0" />
+        <!-- Login de Administrador -->
+        <div id="owner-login-box" class="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-8 my-6 fade-in">
+            <div class="text-center">
+                <div class="w-16 h-16 rounded-2xl bg-slate-900 text-emerald-400 flex items-center justify-center mx-auto mb-4 shadow">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                    </svg>
+                </div>
+                <h2 class="text-xl font-extrabold text-slate-900">Acceso Administrador</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Inicia sesión con tu cuenta autorizada de Firebase para gestionar los fiados en la nube.</p>
             </div>
-            <div>
-              <label for="detalleInicial">Detalle</label>
-              <input id="detalleInicial" type="text" placeholder="Ej. Arroz, azúcar" />
-            </div>
-          </div>
 
-          <button type="submit">Guardar cliente</button>
-        </form>
-      </div>
+            <form id="form-owner-login" class="mt-6 space-y-4">
+                <div>
+                    <label for="input-admin-email" class="block text-xs font-bold text-slate-700 mb-1.5">Correo Electrónico</label>
+                    <input type="email" id="input-admin-email" required placeholder="admin@tudominio.com" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-2xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
 
-      <div class="card">
-        <div class="topbar">
-          <h2>Clientes y saldos</h2>
-          <span id="totalGeneral" class="badge">Total: S/ 0.00</span>
+                <div>
+                    <label for="input-admin-password" class="block text-xs font-bold text-slate-700 mb-1.5">Contraseña</label>
+                    <input type="password" id="input-admin-password" required placeholder="••••••••" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-2xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <button type="submit" id="btn-owner-login-submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold rounded-2xl shadow-md transition">
+                    Iniciar Sesión en Tienda
+                </button>
+            </form>
+
+            <p id="owner-login-error" class="hidden mt-4 text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-3 text-center"></p>
         </div>
-        <input id="buscarInput" type="search" placeholder="Buscar cliente..." style="margin-top: 10px;" />
-        <div id="listaClientes"></div>
-      </div>
+
+        <!-- Panel Completo de Tienda (visible solo tras iniciar sesión con ADMIN_UID) -->
+        <div id="owner-dashboard-box" class="hidden">
+            <!-- Tarjetas KPI Resumen -->
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 no-print">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total por Cobrar</p>
+                        <p id="kpi-total-debt" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1">S/ 0.00</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Deuda acumulada total</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Clientes con Deuda</p>
+                        <p id="kpi-debtors-count" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">0</p>
+                        <p id="kpi-total-clients" class="text-xs text-slate-400 mt-0.5">De 0 registrados</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Fiado Hoy</p>
+                        <p id="kpi-fiado-today" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">S/ 0.00</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Consumos registrados hoy</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grid Principal: Directorio (Izquierda) + Espacio de Trabajo (Derecha) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- BARRA LATERAL IZQUIERDA: LISTA DE CLIENTES -->
+                <aside class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden no-print">
+                    <div class="p-4 border-b border-slate-100 bg-slate-50">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h2 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+                                </svg>
+                                <span>Clientes Registrados</span>
+                            </h2>
+                            <button type="button" id="btn-open-new-client" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                </svg>
+                                <span>+ Nuevo Cliente</span>
+                            </button>
+                        </div>
+
+                        <!-- Buscador de clientes -->
+                        <div class="relative">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                            <input type="text" id="input-search-client" placeholder="Buscar por nombre, teléfono o PIN..." class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+
+                    <div id="client-list-container" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
+                        <!-- Lista generada por JS -->
+                    </div>
+                </aside>
+
+                <!-- PANEL DERECHO: ESPACIO DE TRABAJO DEL CLIENTE ACTIVO -->
+                <section class="lg:col-span-7">
+                    <!-- Estado sin cliente seleccionado -->
+                    <div id="empty-client-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-sm">
+                        <h3 class="font-bold text-slate-800 text-lg">Selecciona un cliente</h3>
+                        <p class="text-sm text-slate-500 mt-1">Haz clic en un cliente de la lista izquierda para registrar fiados, abonos o ver su informe.</p>
+                    </div>
+
+                    <!-- Panel Activo -->
+                    <div id="active-client-workspace" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden fade-in">
+
+                        <!-- Cabecera del Cliente Seleccionado -->
+                        <div class="p-5 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span id="header-client-access" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/15 text-emerald-300">
+                                        Acceso: Nombre: Carlos Pérez | PIN: 1234
+                                    </span>
+                                    <button type="button" id="btn-copy-access" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 transition flex items-center gap-1">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                                        </svg>
+                                        <span>Copiar acceso</span>
+                                    </button>
+                                </div>
+                                <h2 id="header-client-name" class="text-xl sm:text-2xl font-extrabold mt-1.5">Carlos Pérez</h2>
+                                <p id="header-client-phone" class="text-xs text-slate-300 mt-0.5">Tel / WhatsApp: 987654321</p>
+                            </div>
+
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-4 py-3 border border-white/10 text-left sm:text-right shrink-0">
+                                <p class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">Deuda Actual Acumulada</p>
+                                <p id="header-client-debt" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-0.5">S/ 15.00</p>
+                            </div>
+                        </div>
+
+                        <!-- Navegación de 3 Pestañas -->
+                        <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50 p-1.5 gap-1.5 no-print">
+                            <button type="button" data-tab="fiado" class="workspace-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white text-emerald-700 shadow-sm border border-slate-200">
+                                <span>1. Anotar Fiado</span>
+                            </button>
+                            <button type="button" data-tab="abono" class="workspace-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-white/70">
+                                <span>2. Registrar Pago (Abono)</span>
+                            </button>
+                            <button type="button" data-tab="informe" class="workspace-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-white/70">
+                                <span>3. Informe Detallado</span>
+                            </button>
+                        </div>
+
+                        <!-- ========================================================= -->
+                        <!-- TAB 1: ANOTAR FIADO (SUMA AUTOMÁTICA)                     -->
+                        <!-- ========================================================= -->
+                        <div id="panel-tab-fiado" class="p-5 fade-in">
+                            <div class="mb-3">
+                                <h3 class="font-bold text-slate-800 text-base">Agregar productos fiados</h3>
+                                <p class="text-xs text-slate-500">Ingresa cada producto y su precio. El sistema sumará todo automáticamente a la deuda acumulada.</p>
+                            </div>
+
+                            <!-- Formulario de ingreso rápido -->
+                            <form id="form-add-basket-item" class="grid grid-cols-12 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                                <div class="col-span-7 sm:col-span-6">
+                                    <label for="input-item-desc" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Producto / Detalle</label>
+                                    <input type="text" id="input-item-desc" required placeholder="Ej. Papa, Ají..." class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div class="col-span-5 sm:col-span-3">
+                                    <label for="input-item-amount" class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Monto (S/)</label>
+                                    <input type="number" id="input-item-amount" step="0.10" min="0.10" required placeholder="0.00" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div class="col-span-12 sm:col-span-3 flex items-end">
+                                    <button type="submit" class="w-full py-2.5 px-3 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-sm">
+                                        + Agregar a la lista
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- Chips rápidos de prueba -->
+                            <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                                <span class="text-[11px] text-slate-400 font-semibold mr-1">Agregar rápido:</span>
+                                <button type="button" data-quick-desc="Papa" data-quick-price="2.00" class="quick-chip-btn px-2.5 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 rounded-lg text-xs font-semibold transition">+ Papa S/ 2.00</button>
+                                <button type="button" data-quick-desc="Ají" data-quick-price="5.00" class="quick-chip-btn px-2.5 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 rounded-lg text-xs font-semibold transition">+ Ají S/ 5.00</button>
+                                <button type="button" data-quick-desc="Pan" data-quick-price="1.00" class="quick-chip-btn px-2.5 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 rounded-lg text-xs font-semibold transition">+ Pan S/ 1.00</button>
+                                <button type="button" data-quick-desc="Huevo" data-quick-price="3.50" class="quick-chip-btn px-2.5 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 rounded-lg text-xs font-semibold transition">+ Huevo S/ 3.50</button>
+                                <button type="button" data-quick-desc="Gaseosa" data-quick-price="4.00" class="quick-chip-btn px-2.5 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 rounded-lg text-xs font-semibold transition">+ Gaseosa S/ 4.00</button>
+                            </div>
+
+                            <!-- Canasta actual -->
+                            <div class="mt-5">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Productos en esta compra</span>
+                                    <button type="button" id="btn-clear-basket" class="hidden text-xs text-rose-600 hover:underline font-semibold">Vaciar lista</button>
+                                </div>
+                                <div id="basket-list-container" class="border border-slate-200 rounded-2xl divide-y divide-slate-100 bg-white min-h-[100px] flex flex-col justify-center">
+                                    <!-- Generado por JS -->
+                                </div>
+                            </div>
+
+                            <!-- Cálculo automático y botón Guardar -->
+                            <div class="mt-5 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4">
+                                <div class="flex items-center justify-between text-sm text-slate-600 mb-1">
+                                    <span>Deuda anterior:</span>
+                                    <span id="summary-prev-debt" class="font-semibold">S/ 15.00</span>
+                                </div>
+                                <div class="flex items-center justify-between text-sm text-emerald-700 font-bold mb-2 pb-2 border-b border-emerald-200">
+                                    <span>+ Subtotal de esta compra:</span>
+                                    <span id="summary-basket-subtotal">S/ 0.00</span>
+                                </div>
+                                <div class="flex items-center justify-between text-base sm:text-lg font-extrabold text-slate-900 mb-4">
+                                    <span>Nueva Deuda Total:</span>
+                                    <span id="summary-new-total-debt" class="text-emerald-700">S/ 15.00</span>
+                                </div>
+
+                                <button type="button" id="btn-save-fiado" disabled class="w-full py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-[0.99] text-white font-extrabold text-sm sm:text-base rounded-xl shadow-md transition">
+                                    Guardar Fiado y Sumar a Deuda
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ========================================================= -->
+                        <!-- TAB 2: REGISTRAR PAGO (ABONO)                             -->
+                        <!-- ========================================================= -->
+                        <div id="panel-tab-abono" class="p-5 hidden fade-in">
+                            <div class="mb-4">
+                                <h3 class="font-bold text-slate-800 text-base">Registrar Pago o Abono Parcial</h3>
+                                <p class="text-xs text-slate-500">Ingresa el monto que entrega el cliente para descontarlo de su deuda acumulada.</p>
+                            </div>
+
+                            <div id="alert-client-no-debt" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl p-4 text-sm mb-4">
+                                <p class="font-bold">Este cliente no tiene deuda pendiente (S/ 0.00).</p>
+                                <p class="text-xs text-emerald-700 mt-0.5">Su cuenta está completamente al día.</p>
+                            </div>
+
+                            <form id="form-register-payment" class="space-y-4">
+                                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <span class="text-xs font-bold uppercase text-slate-500">Deuda Actual</span>
+                                        <span id="payment-current-debt-label" class="text-lg font-extrabold text-rose-600">S/ 15.00</span>
+                                    </div>
+
+                                    <label for="input-payment-amount" class="block text-xs font-bold text-slate-700 mb-1.5">Monto que paga / abona (S/)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-4 top-1/2 -translate-y-1/2 font-extrabold text-slate-400 text-lg">S/</span>
+                                        <input type="number" id="input-payment-amount" step="0.10" min="0.10" required placeholder="0.00" class="w-full pl-11 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+
+                                    <!-- Botones rápidos de abono -->
+                                    <div class="flex flex-wrap gap-2 mt-3">
+                                        <button type="button" id="btn-pay-half" class="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-bold transition">
+                                            Pagar la mitad
+                                        </button>
+                                        <button type="button" id="btn-pay-all" class="px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-lg text-xs font-bold transition">
+                                            Pagar todo
+                                        </button>
+                                    </div>
+
+                                    <div class="mt-3">
+                                        <label for="input-payment-note" class="block text-xs font-semibold text-slate-500 mb-1">Nota opcional (Ej. Efectivo, Yape, Plin)</label>
+                                        <input type="text" id="input-payment-note" placeholder="Ej. Pagó en efectivo / Yape" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                </div>
+
+                                <!-- Vista previa Saldo Restante -->
+                                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-xs font-bold text-blue-900 uppercase">Saldo Restante después del pago</p>
+                                        <p class="text-[11px] text-blue-700">Se actualizará automáticamente al confirmar</p>
+                                    </div>
+                                    <p id="payment-remaining-preview" class="text-2xl font-extrabold text-blue-900">S/ 15.00</p>
+                                </div>
+
+                                <button type="submit" id="btn-confirm-payment" class="w-full py-3.5 px-5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-[0.99] text-white font-extrabold text-sm sm:text-base rounded-xl shadow-md transition">
+                                    Confirmar Abono
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- ========================================================= -->
+                        <!-- TAB 3: INFORME DETALLADO                                  -->
+                        <!-- ========================================================= -->
+                        <div id="panel-tab-informe" class="p-5 hidden fade-in">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-100 no-print">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-base">Estado de Cuenta Detallado</h3>
+                                    <p class="text-xs text-slate-500">Historial cronológico con saldo acumulado</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" id="btn-copy-whatsapp" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold rounded-xl transition shadow-sm">
+                                        Copiar Informe para WhatsApp
+                                    </button>
+                                    <button type="button" id="btn-print-report" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white text-xs font-bold rounded-xl transition shadow-sm">
+                                        Imprimir / PDF
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="printable-report" class="bg-white rounded-xl">
+                                <div class="hidden print:block mb-4 pb-3 border-b-2 border-slate-800">
+                                    <h1 class="text-xl font-extrabold">CUADERNO DIGITAL - ESTADO DE CUENTA</h1>
+                                    <p class="text-sm text-slate-600 mt-1">Cliente: <strong id="print-client-name"></strong></p>
+                                    <p class="text-xs text-slate-500">Fecha de emisión: <span id="print-report-date"></span></p>
+                                </div>
+
+                                <!-- Totales del Informe -->
+                                <div class="grid grid-cols-3 gap-2 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+                                    <div>
+                                        <p class="text-[10px] uppercase font-bold text-slate-500">Total Fiado</p>
+                                        <p id="report-total-fiado" class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5">S/ 0.00</p>
+                                    </div>
+                                    <div class="border-x border-slate-200">
+                                        <p class="text-[10px] uppercase font-bold text-slate-500">Total Abonado</p>
+                                        <p id="report-total-abono" class="text-sm sm:text-base font-extrabold text-emerald-600 mt-0.5">S/ 0.00</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-[10px] uppercase font-bold text-slate-500">Deuda Pendiente</p>
+                                        <p id="report-saldo-pendiente" class="text-sm sm:text-base font-extrabold text-rose-600 mt-0.5">S/ 0.00</p>
+                                    </div>
+                                </div>
+
+                                <!-- Lista Cronológica -->
+                                <div id="report-history-container" class="space-y-3 max-h-[430px] overflow-y-auto pr-1">
+                                    <!-- Generado por JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: VISTA CLIENTE (CONSULTA CON NOMBRE COMPLETO + PIN)           -->
+    <!-- ===================================================================== -->
+    <main id="view-client" class="hidden flex-1 max-w-lg w-full mx-auto px-4 py-6 fade-in">
+
+        <!-- Tarjeta de Login del Cliente -->
+        <div id="client-login-card" class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-8">
+            <div class="text-center">
+                <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                    </svg>
+                </div>
+                <h2 class="text-xl font-extrabold text-slate-900">Consulta tu Estado de Cuenta</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Ingresa tu nombre completo y tu PIN de 4 dígitos para revisar tu deuda acumulada y tus compras.</p>
+            </div>
+
+            <form id="form-client-login" class="mt-6 space-y-4">
+                <div class="relative">
+                    <label for="input-portal-name" class="block text-xs font-bold text-slate-700 mb-1.5">Nombre Completo *</label>
+                    <input type="text" id="input-portal-name" list="client-names-datalist" autocomplete="off" required placeholder="Ej. Carlos Pérez" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-2xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <datalist id="client-names-datalist"></datalist>
+                    <!-- Desplegable interactivo de sugerencias -->
+                    <div id="portal-name-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl z-30 max-h-44 overflow-y-auto divide-y divide-slate-100"></div>
+                </div>
+
+                <div>
+                    <label for="input-portal-pin" class="block text-xs font-bold text-slate-700 mb-1.5">PIN de 4 dígitos *</label>
+                    <input type="password" id="input-portal-pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="••••" class="w-full px-4 py-3 tracking-[0.35em] text-lg font-extrabold bg-slate-50 border border-slate-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold rounded-2xl shadow-md transition">
+                    Consultar Mi Cuenta
+                </button>
+            </form>
+
+            <!-- Botones rápidos de demo -->
+            <div class="mt-6 pt-5 border-t border-slate-100">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center mb-2.5">Accesos rápidos de prueba:</p>
+                <div class="space-y-2">
+                    <button type="button" data-demo-name="Carlos Pérez" data-demo-pin="1234" class="demo-login-btn w-full px-3.5 py-2.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 rounded-xl text-xs font-bold border border-slate-200 transition flex items-center justify-between">
+                        <span>Entrar como Carlos Pérez</span>
+                        <span class="font-mono bg-white px-2 py-0.5 rounded border border-slate-200">PIN: 1234</span>
+                    </button>
+                    <button type="button" data-demo-name="María Gómez" data-demo-pin="5678" class="demo-login-btn w-full px-3.5 py-2.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 rounded-xl text-xs font-bold border border-slate-200 transition flex items-center justify-between">
+                        <span>Entrar como María Gómez</span>
+                        <span class="font-mono bg-white px-2 py-0.5 rounded border border-slate-200">PIN: 5678</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard del Cliente Autenticado -->
+        <div id="client-dashboard-card" class="hidden space-y-4 fade-in">
+            <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-6 shadow-lg">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-xs text-slate-400">Hola,</p>
+                        <h2 id="portal-greeting-name" class="text-xl font-extrabold">Carlos Pérez</h2>
+                    </div>
+                    <button type="button" id="btn-portal-logout" class="px-3.5 py-1.5 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-slate-200 transition">
+                        Cerrar Sesión
+                    </button>
+                </div>
+
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+                    <p class="text-xs uppercase tracking-wider text-slate-300 font-bold">Deuda Total Acumulada hasta la fecha</p>
+                    <p id="portal-total-debt" class="text-3xl sm:text-4xl font-extrabold text-amber-300 mt-1">S/ 15.00</p>
+                    <p id="portal-debt-subtitle" class="text-xs text-slate-300 mt-1.5">Revisa el detalle de tus productos y abonos abajo.</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-slate-800 text-sm">Historial Detallado de Compras y Abonos</h3>
+                    <span class="text-[11px] text-slate-400">Actualizado</span>
+                </div>
+                <div id="portal-history-container" class="space-y-3">
+                    <!-- Generado por JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: NUEVO CLIENTE                                                  -->
+    <!-- ===================================================================== -->
+    <div id="modal-new-client" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-slate-900">Registrar Nuevo Cliente</h3>
+                <button type="button" id="btn-close-new-client" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <form id="form-new-client" class="space-y-4">
+                <div>
+                    <label for="input-new-client-name" class="block text-xs font-bold text-slate-700 mb-1">Nombre Completo *</label>
+                    <input type="text" id="input-new-client-name" required placeholder="Ej. Ana Torres" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="input-new-client-phone" class="block text-xs font-bold text-slate-700 mb-1">Teléfono / WhatsApp</label>
+                        <input type="tel" id="input-new-client-phone" placeholder="Ej. 987654321" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label for="input-new-client-pin" class="block text-xs font-bold text-slate-700 mb-1">PIN de 4 dígitos *</label>
+                        <input type="text" id="input-new-client-pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="Ej. 1234" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex gap-2">
+                    <button type="button" id="btn-cancel-new-client" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow transition">
+                        Guardar Cliente
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-  </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      doc,
-      updateDoc,
-      onSnapshot,
-      serverTimestamp,
-      query,
-      orderBy
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const ADMIN_UID = "A3dLK9XG9CZG3GxWpb5fwgJIMOw1";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyD_ETU0roEYlCoq3C8bIOsVW8wgBIQ5LsM",
-      authDomain: "cuadernofiados-21f74.firebaseapp.com",
-      projectId: "cuadernofiados-21f74",
-      storageBucket: "cuadernofiados-21f74.firebasestorage.app",
-      messagingSenderId: "537403351193",
-      appId: "1:537403351193:web:dc964e33ea1c282c015808"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    const estadoConexion = document.getElementById("estadoConexion");
-    const loginCard = document.getElementById("loginCard");
-    const appCard = document.getElementById("appCard");
-    const btnLogout = document.getElementById("btnLogout");
-    const loginForm = document.getElementById("loginForm");
-    const loginMsg = document.getElementById("loginMsg");
-    const nuevoClienteForm = document.getElementById("nuevoClienteForm");
-    const listaClientes = document.getElementById("listaClientes");
-    const buscarInput = document.getElementById("buscarInput");
-    const totalGeneral = document.getElementById("totalGeneral");
-
-    let clientesCache = [];
-    let unsubscribeClientes = null;
-
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      loginMsg.textContent = "Verificando credenciales...";
-      const email = document.getElementById("emailInput").value.trim();
-      const pass = document.getElementById("passInput").value;
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-        loginMsg.textContent = "";
-      } catch (err) {
-        loginMsg.textContent = "Error al iniciar sesión: " + err.message;
-      }
-    });
-
-    btnLogout.addEventListener("click", async () => {
-      await signOut(auth);
-    });
-
-    onAuthStateChanged(auth, (user) => {
-      if (unsubscribeClientes) {
-        unsubscribeClientes();
-        unsubscribeClientes = null;
-      }
-
-      if (!user) {
-        estadoConexion.textContent = "Sesión cerrada — Inicia sesión para sincronizar";
-        loginCard.classList.remove("hidden");
-        appCard.classList.add("hidden");
-        btnLogout.classList.add("hidden");
-        return;
-      }
-
-      if (user.uid !== ADMIN_UID) {
-        estadoConexion.textContent = "Acceso denegado: este UID no es administrador";
-        loginCard.classList.remove("hidden");
-        appCard.classList.add("hidden");
-        btnLogout.classList.remove("hidden");
-        return;
-      }
-
-      estadoConexion.textContent = "Conectado a Firestore (Admin)";
-      loginCard.classList.add("hidden");
-      appCard.classList.remove("hidden");
-      btnLogout.classList.remove("hidden");
-
-      const q = query(collection(db, "clientes"), orderBy("nombre"));
-      unsubscribeClientes = onSnapshot(q, (snapshot) => {
-        clientesCache = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderClientes();
-      }, (err) => {
-        estadoConexion.textContent = "Error en Firestore: " + err.message;
-      });
-    });
-
-    nuevoClienteForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const nombre = document.getElementById("nombreCliente").value.trim();
-      const monto = parseFloat(document.getElementById("montoInicial").value) || 0;
-      const detalle = document.getElementById("detalleInicial").value.trim() || "Saldo inicial";
-      if (!nombre) return;
-
-      const movimientos = monto > 0
-        ? [{ tipo: "fiado", monto, detalle, fecha: new Date().toLocaleString("es-PE") }]
-        : [];
-
-      await addDoc(collection(db, "clientes"), {
-        nombre,
-        saldo: Number(monto.toFixed(2)),
-        movimientos,
-        actualizadoEn: serverTimestamp()
-      });
-
-      nuevoClienteForm.reset();
-      document.getElementById("montoInicial").value = "0";
-    });
-
-    buscarInput.addEventListener("input", renderClientes);
-
-    window.registrarMovimiento = async function(id, tipo) {
-      const cliente = clientesCache.find((c) => c.id === id);
-      if (!cliente) return;
-
-      const textoMonto = prompt(tipo === "fiado" ? "¿Cuánto fiar (S/)?" : "¿Cuánto abona/paga (S/)?");
-      const monto = parseFloat(textoMonto);
-      if (isNaN(monto) || monto <= 0) return;
-
-      const detalle = prompt("Detalle breve (opcional):") || (tipo === "fiado" ? "Fiado" : "Abono");
-      const saldoActual = Number(cliente.saldo || 0);
-      const nuevoSaldo = tipo === "fiado"
-        ? Number((saldoActual + monto).toFixed(2))
-        : Number(Math.max(0, saldoActual - monto).toFixed(2));
-
-      const nuevosMovs = [
-        ...(cliente.movimientos || []),
-        { tipo, monto: Number(monto.toFixed(2)), detalle, fecha: new Date().toLocaleString("es-PE") }
-      ];
-
-      await updateDoc(doc(db, "clientes", id), {
-        saldo: nuevoSaldo,
-        movimientos: nuevosMovs,
-        actualizadoEn: serverTimestamp()
-      });
-    };
-
-    function renderClientes() {
-      const filtro = buscarInput.value.trim().toLowerCase();
-      const filtrados = clientesCache.filter((c) =>
-        (c.nombre || "").toLowerCase().includes(filtro)
-      );
-
-      const sumaTotal = clientesCache.reduce((acc, c) => acc + Number(c.saldo || 0), 0);
-      totalGeneral.textContent = `Total: S/ ${sumaTotal.toFixed(2)}`;
-
-      if (filtrados.length === 0) {
-        listaClientes.innerHTML = `<div class="msg">No hay clientes registrados aún.</div>`;
-        return;
-      }
-
-      listaClientes.innerHTML = filtrados.map((c) => {
-        const saldo = Number(c.saldo || 0);
-        const ultimoMov = (c.movimientos && c.movimientos.length)
-          ? c.movimientos[c.movimientos.length - 1]
-          : null;
-
-        return `
-          <div class="cliente-item">
-            <div class="cliente-header">
-              <strong>${escapeHtml(c.nombre)}</strong>
-              <span class="saldo ${saldo <= 0 ? "cero" : ""}">S/ ${saldo.toFixed(2)}</span>
+    <!-- ===================================================================== -->
+    <!-- MODAL: REINICIAR DEMO                                                 -->
+    <!-- ===================================================================== -->
+    <div id="modal-reset-demo" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center fade-in">
+            <h3 class="text-lg font-extrabold text-slate-900">¿Reiniciar datos de prueba?</h3>
+            <p class="text-xs text-slate-500 mt-1.5">Se restaurarán los clientes iniciales (Carlos Pérez, María Gómez y José Quispe) en Firestore.</p>
+            <div class="mt-5 flex gap-2">
+                <button type="button" id="btn-cancel-reset" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl">
+                    Cancelar
+                </button>
+                <button type="button" id="btn-confirm-reset" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-xl">
+                    Sí, reiniciar
+                </button>
             </div>
-            <div class="row" style="margin-top: 10px;">
-              <button class="danger small" type="button" onclick="registrarMovimiento('${c.id}', 'fiado')">+ Fiar</button>
-              <button class="success small" type="button" onclick="registrarMovimiento('${c.id}', 'abono')">- Abonar</button>
-            </div>
-            ${ultimoMov ? `<div class="mov">Último: ${ultimoMov.tipo === "fiado" ? "+" : "-"}S/ ${Number(ultimoMov.monto).toFixed(2)} (${escapeHtml(ultimoMov.detalle)}) · ${escapeHtml(ultimoMov.fecha)}</div>` : ""}
-          </div>
-        `;
-      }).join("");
-    }
+        </div>
+    </div>
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-  </script>
+    <!-- ===================================================================== -->
+    <!-- LÓGICA JAVASCRIPT + FIREBASE AUTH & CLOUD FIRESTORE                 -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            getDocs,
+            setDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        (function () {
+            'use strict';
+
+            const ADMIN_UID = "A3dLK9XG9CZG3GxWpb5fwgJIMOw1";
+            const CLIENTS_COLLECTION = "clientes";
+
+            const firebaseConfig = {
+                apiKey: "AIzaSyD_ETU0roEYlCoq3C8bIOsVW8wgBIQ5LsM",
+                authDomain: "cuadernofiados-21f74.firebaseapp.com",
+                projectId: "cuadernofiados-21f74",
+                storageBucket: "cuadernofiados-21f74.firebasestorage.app",
+                messagingSenderId: "537403351193",
+                appId: "1:537403351193:web:dc964e33ea1c282c015808"
+            };
+
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            const db = getFirestore(app);
+
+            function getTodayIsoDate() {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const d = String(now.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            function getFormattedDateTime() {
+                const now = new Date();
+                const day = String(now.getDate()).padStart(2, '0');
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const year = now.getFullYear();
+                let hours = now.getHours();
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const ampm = hours >= 12 ? 'p. m.' : 'a. m.';
+                hours = hours % 12;
+                hours = hours ? hours : 12;
+                return `${day}/${month}/${year}, ${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
+            }
+
+            // Datos iniciales precargados
+            function createInitialClients() {
+                return [
+                    {
+                        id: 'c_carlos',
+                        name: 'Carlos Pérez',
+                        pin: '1234',
+                        phone: '987654321',
+                        transactions: [
+                            {
+                                id: 'tx_101',
+                                type: 'fiado',
+                                isoDate: '2026-11-26',
+                                date: '26/11/2026, 09:15 a. m.',
+                                items: [
+                                    { desc: 'Arroz 3kg', price: 12.00 },
+                                    { desc: 'Pan', price: 3.00 }
+                                ],
+                                total: 15.00
+                            }
+                        ]
+                    },
+                    {
+                        id: 'c_maria',
+                        name: 'María Gómez',
+                        pin: '5678',
+                        phone: '912345678',
+                        transactions: [
+                            {
+                                id: 'tx_201',
+                                type: 'fiado',
+                                isoDate: '2026-11-25',
+                                date: '25/11/2026, 04:30 p. m.',
+                                items: [
+                                    { desc: 'Pollo 1kg', price: 10.50 },
+                                    { desc: 'Aceite 1L', price: 8.00 }
+                                ],
+                                total: 18.50
+                            },
+                            {
+                                id: 'tx_202',
+                                type: 'abono',
+                                isoDate: '2026-11-27',
+                                date: '27/11/2026, 11:10 a. m.',
+                                note: 'Abonó en efectivo',
+                                total: 10.00
+                            }
+                        ]
+                    },
+                    {
+                        id: 'c_jose',
+                        name: 'José Quispe',
+                        pin: '1111',
+                        phone: '998877665',
+                        transactions: [
+                            {
+                                id: 'tx_301',
+                                type: 'fiado',
+                                isoDate: '2026-11-20',
+                                date: '20/11/2026, 08:20 a. m.',
+                                items: [
+                                    { desc: 'Leche evaporada x2', price: 8.00 }
+                                ],
+                                total: 8.00
+                            },
+                            {
+                                id: 'tx_302',
+                                type: 'abono',
+                                isoDate: '2026-11-22',
+                                date: '22/11/2026, 06:00 p. m.',
+                                note: 'Canceló total por Yape',
+                                total: 8.00
+                            }
+                        ]
+                    }
+                ];
+            }
+
+            let clientsData = [];
+            let selectedClientId = null;
+            let activeTab = 'fiado';
+            let currentBasket = [];
+            let loggedPortalClientId = null;
+            let currentRole = 'owner';
+            let isAdminAuthenticated = false;
+            let unsubscribeClientsSnapshot = null;
+
+            function setSyncStatus(text, isError = false) {
+                const el = document.getElementById('sync-status-label');
+                if (!el) return;
+                el.textContent = text;
+                el.className = isError ? 'text-xs text-rose-400 font-semibold' : 'text-xs text-slate-400';
+            }
+
+            function formatCurrency(num) {
+                const safeNum = Math.max(0, Number(num) || 0);
+                return 'S/ ' + safeNum.toFixed(2);
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function normalizeText(str) {
+                return String(str || '')
+                    .trim()
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/\s+/g, ' ');
+            }
+
+            function showToast(message, type) {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+
+                const toast = document.createElement('div');
+                const isError = type === 'error';
+                toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold text-white flex items-center gap-2 fade-in ${
+                    isError ? 'bg-rose-600' : 'bg-slate-900 border border-slate-700'
+                }`;
+                toast.textContent = message;
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.25s ease';
+                    setTimeout(() => {
+                        if (toast.parentNode) toast.parentNode.removeChild(toast);
+                    }, 260);
+                }, 3000);
+            }
+
+            function copyTextToClipboard(text, successMsg) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(successMsg);
+                } catch (err) {
+                    showToast('No se pudo copiar al portapapeles', 'error');
+                }
+                document.body.removeChild(ta);
+            }
+
+            function getClientSummary(client) {
+                let totalFiado = 0;
+                let totalAbono = 0;
+
+                (client.transactions || []).forEach(tx => {
+                    if (tx.type === 'fiado') {
+                        totalFiado += Number(tx.total) || 0;
+                    } else if (tx.type === 'abono') {
+                        totalAbono += Number(tx.total) || 0;
+                    }
+                });
+
+                const balance = Math.max(0, Number((totalFiado - totalAbono).toFixed(2)));
+                return {
+                    totalFiado: Number(totalFiado.toFixed(2)),
+                    totalAbono: Number(totalAbono.toFixed(2)),
+                    balance
+                };
+            }
+
+            function getSelectedClient() {
+                return clientsData.find(c => c.id === selectedClientId) || null;
+            }
+
+            // =================================================================
+            // SINCRONIZACIÓN CON CLOUD FIRESTORE
+            // =================================================================
+            async function seedDemoClientsIfEmpty() {
+                const snap = await getDocs(collection(db, CLIENTS_COLLECTION));
+                if (snap.empty) {
+                    const demoClients = createInitialClients();
+                    for (const c of demoClients) {
+                        await setDoc(doc(db, CLIENTS_COLLECTION, c.id), {
+                            name: c.name,
+                            pin: c.pin,
+                            phone: c.phone,
+                            transactions: c.transactions,
+                            updatedAt: serverTimestamp()
+                        });
+                    }
+                }
+            }
+
+            function startClientsRealtimeListener() {
+                if (unsubscribeClientsSnapshot) {
+                    unsubscribeClientsSnapshot();
+                    unsubscribeClientsSnapshot = null;
+                }
+
+                setSyncStatus('Conectado a Firestore');
+                unsubscribeClientsSnapshot = onSnapshot(
+                    collection(db, CLIENTS_COLLECTION),
+                    (snapshot) => {
+                        const list = snapshot.docs.map(docSnap => {
+                            const d = docSnap.data() || {};
+                            return {
+                                id: docSnap.id,
+                                name: d.name || '',
+                                pin: String(d.pin || ''),
+                                phone: String(d.phone || ''),
+                                transactions: Array.isArray(d.transactions) ? d.transactions : []
+                            };
+                        });
+
+                        clientsData = list;
+                        if (!selectedClientId && clientsData.length > 0) {
+                            selectedClientId = clientsData[0].id;
+                        } else if (selectedClientId && !clientsData.some(c => c.id === selectedClientId)) {
+                            selectedClientId = clientsData.length > 0 ? clientsData[0].id : null;
+                        }
+
+                        if (isAdminAuthenticated && currentRole === 'owner') {
+                            renderKpis();
+                            renderClientDirectory();
+                            renderActiveWorkspace();
+                        }
+
+                        updateClientDatalist();
+                        if (currentRole === 'client' && loggedPortalClientId) {
+                            renderClientPortalDashboard();
+                        }
+                    },
+                    (err) => {
+                        setSyncStatus('Error en Firestore: ' + err.code, true);
+                        showToast('Error al leer Firestore: ' + err.message, 'error');
+                    }
+                );
+            }
+
+            async function saveClientDoc(client) {
+                await setDoc(
+                    doc(db, CLIENTS_COLLECTION, client.id),
+                    {
+                        name: client.name,
+                        pin: String(client.pin),
+                        phone: String(client.phone || ''),
+                        transactions: client.transactions || [],
+                        updatedAt: serverTimestamp()
+                    },
+                    { merge: true }
+                );
+            }
+
+            async function resetDemoDataInFirestore() {
+                const existing = await getDocs(collection(db, CLIENTS_COLLECTION));
+                for (const d of existing.docs) {
+                    await deleteDoc(doc(db, CLIENTS_COLLECTION, d.id));
+                }
+                const demoClients = createInitialClients();
+                for (const c of demoClients) {
+                    await setDoc(doc(db, CLIENTS_COLLECTION, c.id), {
+                        name: c.name,
+                        pin: c.pin,
+                        phone: c.phone,
+                        transactions: c.transactions,
+                        updatedAt: serverTimestamp()
+                    });
+                }
+                selectedClientId = demoClients[0].id;
+            }
+
+            // =================================================================
+            // RENDERIZADO VISTA TIENDA (DUEÑO)
+            // =================================================================
+            function updateOwnerAuthVisibility() {
+                const loginBox = document.getElementById('owner-login-box');
+                const dashBox = document.getElementById('owner-dashboard-box');
+                const logoutDesk = document.getElementById('btn-owner-logout-desktop');
+                const logoutMob = document.getElementById('btn-owner-logout-mobile');
+
+                if (isAdminAuthenticated) {
+                    loginBox.classList.add('hidden');
+                    dashBox.classList.remove('hidden');
+                    logoutDesk.classList.remove('hidden');
+                    logoutMob.classList.remove('hidden');
+                    renderKpis();
+                    renderClientDirectory();
+                    renderActiveWorkspace();
+                } else {
+                    loginBox.classList.remove('hidden');
+                    dashBox.classList.add('hidden');
+                    logoutDesk.classList.add('hidden');
+                    logoutMob.classList.add('hidden');
+                }
+            }
+
+            function renderKpis() {
+                let totalPorCobrar = 0;
+                let clientesConDeuda = 0;
+                let totalFiadoHoy = 0;
+                const todayIso = getTodayIsoDate();
+
+                clientsData.forEach(client => {
+                    const { balance } = getClientSummary(client);
+                    totalPorCobrar += balance;
+                    if (balance > 0) clientesConDeuda += 1;
+
+                    (client.transactions || []).forEach(tx => {
+                        if (tx.type === 'fiado' && tx.isoDate === todayIso) {
+                            totalFiadoHoy += Number(tx.total) || 0;
+                        }
+                    });
+                });
+
+                document.getElementById('kpi-total-debt').textContent = formatCurrency(totalPorCobrar);
+                document.getElementById('kpi-debtors-count').textContent = String(clientesConDeuda);
+                document.getElementById('kpi-total-clients').textContent = `De ${clientsData.length} registrados`;
+                document.getElementById('kpi-fiado-today').textContent = formatCurrency(totalFiadoHoy);
+            }
+
+            function renderClientDirectory() {
+                const container = document.getElementById('client-list-container');
+                const searchVal = normalizeText(document.getElementById('input-search-client').value);
+
+                const filtered = clientsData.filter(c => {
+                    return (
+                        normalizeText(c.name).includes(searchVal) ||
+                        normalizeText(c.phone).includes(searchVal) ||
+                        String(c.pin).includes(searchVal)
+                    );
+                });
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `
+                        <div class="p-8 text-center text-slate-400">
+                            <p class="text-sm font-semibold">No se encontraron clientes</p>
+                            <p class="text-xs mt-1">Intenta otro término o registra un nuevo cliente.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = filtered.map(client => {
+                    const { balance } = getClientSummary(client);
+                    const isSelected = client.id === selectedClientId;
+                    const hasDebt = balance > 0;
+                    const txCount = (client.transactions || []).length;
+
+                    return `
+                        <button type="button" data-client-id="${escapeHtml(client.id)}" class="client-row-btn w-full text-left p-4 transition flex items-center justify-between gap-3 ${
+                            isSelected ? 'bg-emerald-50 border-l-4 border-l-emerald-600' : 'hover:bg-slate-50'
+                        }">
+                            <div class="min-w-0">
+                                <p class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(client.name)}</p>
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    Acceso: <span class="font-semibold text-slate-700">Nombre: ${escapeHtml(client.name)} | PIN: ${escapeHtml(client.pin)}</span>
+                                </p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">
+                                    ${client.phone ? 'Tel: ' + escapeHtml(client.phone) : 'Sin teléfono'} • ${txCount} mov.
+                                </p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="inline-block px-3 py-1 rounded-xl text-sm font-extrabold ${
+                                    hasDebt
+                                        ? 'bg-rose-50 text-rose-600 border border-rose-200'
+                                        : 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                                }">
+                                    ${formatCurrency(balance)}
+                                </span>
+                                <p class="text-[10px] font-bold mt-1 ${hasDebt ? 'text-rose-500' : 'text-emerald-600'}">
+                                    ${hasDebt ? 'Deuda acumulada' : 'Sin deuda'}
+                                </p>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            function selectClient(clientId) {
+                selectedClientId = clientId;
+                currentBasket = [];
+                document.getElementById('input-item-desc').value = '';
+                document.getElementById('input-item-amount').value = '';
+                document.getElementById('input-payment-amount').value = '';
+                document.getElementById('input-payment-note').value = '';
+
+                renderClientDirectory();
+                renderActiveWorkspace();
+            }
+
+            function renderActiveWorkspace() {
+                const client = getSelectedClient();
+                const emptyState = document.getElementById('empty-client-state');
+                const workspace = document.getElementById('active-client-workspace');
+
+                if (!client) {
+                    emptyState.classList.remove('hidden');
+                    workspace.classList.add('hidden');
+                    return;
+                }
+
+                emptyState.classList.add('hidden');
+                workspace.classList.remove('hidden');
+
+                const { balance } = getClientSummary(client);
+
+                document.getElementById('header-client-name').textContent = client.name;
+                document.getElementById('header-client-access').textContent = `Acceso: Nombre: ${client.name} | PIN: ${client.pin}`;
+                document.getElementById('header-client-phone').textContent = client.phone
+                    ? `Tel / WhatsApp: ${client.phone}`
+                    : 'Tel / WhatsApp: No registrado';
+                document.getElementById('header-client-debt').textContent = formatCurrency(balance);
+
+                renderBasketSection();
+                renderPaymentSection();
+                renderReportSection();
+            }
+
+            // =================================================================
+            // TAB 1: ANOTAR FIADO
+            // =================================================================
+            function renderBasketSection() {
+                const client = getSelectedClient();
+                if (!client) return;
+
+                const { balance } = getClientSummary(client);
+                const container = document.getElementById('basket-list-container');
+                const clearBtn = document.getElementById('btn-clear-basket');
+                const saveBtn = document.getElementById('btn-save-fiado');
+
+                const subtotal = currentBasket.reduce((acc, item) => acc + item.price, 0);
+                const newTotal = balance + subtotal;
+
+                document.getElementById('summary-prev-debt').textContent = formatCurrency(balance);
+                document.getElementById('summary-basket-subtotal').textContent = formatCurrency(subtotal);
+                document.getElementById('summary-new-total-debt').textContent = formatCurrency(newTotal);
+
+                if (currentBasket.length === 0) {
+                    clearBtn.classList.add('hidden');
+                    saveBtn.disabled = true;
+                    container.innerHTML = `
+                        <div class="p-6 text-center text-slate-400 text-xs">
+                            Aún no has agregado productos a esta lista. Escribe un producto arriba o usa los botones rápidos.
+                        </div>
+                    `;
+                    return;
+                }
+
+                clearBtn.classList.remove('hidden');
+                saveBtn.disabled = false;
+
+                container.innerHTML = currentBasket.map((item, idx) => `
+                    <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+                        <span class="text-sm font-semibold text-slate-800">${escapeHtml(item.desc)}</span>
+                        <div class="flex items-center gap-3">
+                            <span class="text-sm font-extrabold text-slate-900">${formatCurrency(item.price)}</span>
+                            <button type="button" data-remove-index="${idx}" class="remove-basket-item-btn w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center" title="Quitar">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            function addItemToBasket(desc, price) {
+                const cleanDesc = String(desc || '').trim();
+                const numericPrice = Number(price);
+
+                if (!cleanDesc || isNaN(numericPrice) || numericPrice <= 0) {
+                    showToast('Ingresa un producto y un monto válido mayor a S/ 0.00', 'error');
+                    return;
+                }
+
+                currentBasket.push({
+                    desc: cleanDesc,
+                    price: Number(numericPrice.toFixed(2))
+                });
+
+                renderBasketSection();
+            }
+
+            async function saveFiadoToClient() {
+                const client = getSelectedClient();
+                if (!client || currentBasket.length === 0) return;
+
+                const totalCompra = Number(
+                    currentBasket.reduce((acc, item) => acc + item.price, 0).toFixed(2)
+                );
+
+                const newTx = {
+                    id: 'tx_' + Date.now(),
+                    type: 'fiado',
+                    isoDate: getTodayIsoDate(),
+                    date: getFormattedDateTime(),
+                    items: currentBasket.map(i => ({ desc: i.desc, price: i.price })),
+                    total: totalCompra
+                };
+
+                const updatedTransactions = [...(client.transactions || []), newTx];
+                currentBasket = [];
+
+                try {
+                    await updateDoc(doc(db, CLIENTS_COLLECTION, client.id), {
+                        transactions: updatedTransactions,
+                        updatedAt: serverTimestamp()
+                    });
+                    renderBasketSection();
+                    showToast(`Se sumó ${formatCurrency(totalCompra)} a la deuda de ${client.name}`);
+                } catch (err) {
+                    showToast('Error al guardar fiado en Firestore: ' + err.message, 'error');
+                }
+            }
+
+            // =================================================================
+            // TAB 2: REGISTRAR PAGO (ABONO)
+            // =================================================================
+            function renderPaymentSection() {
+                const client = getSelectedClient();
+                if (!client) return;
+
+                const { balance } = getClientSummary(client);
+                const noDebtAlert = document.getElementById('alert-client-no-debt');
+                const confirmBtn = document.getElementById('btn-confirm-payment');
+
+                document.getElementById('payment-current-debt-label').textContent = formatCurrency(balance);
+
+                if (balance <= 0) {
+                    noDebtAlert.classList.remove('hidden');
+                    confirmBtn.disabled = true;
+                } else {
+                    noDebtAlert.classList.add('hidden');
+                    confirmBtn.disabled = false;
+                }
+
+                updatePaymentRemainingPreview();
+            }
+
+            function updatePaymentRemainingPreview() {
+                const client = getSelectedClient();
+                if (!client) return;
+
+                const { balance } = getClientSummary(client);
+                const inputVal = Number(document.getElementById('input-payment-amount').value) || 0;
+                const remaining = Math.max(0, balance - inputVal);
+                document.getElementById('payment-remaining-preview').textContent = formatCurrency(remaining);
+            }
+
+            async function handleConfirmPayment(e) {
+                e.preventDefault();
+                const client = getSelectedClient();
+                if (!client) return;
+
+                const { balance } = getClientSummary(client);
+                if (balance <= 0) {
+                    showToast('Este cliente no tiene deuda pendiente.', 'error');
+                    return;
+                }
+
+                const amountInput = document.getElementById('input-payment-amount');
+                const noteInput = document.getElementById('input-payment-note');
+                const amount = Number(amountInput.value);
+
+                if (isNaN(amount) || amount <= 0) {
+                    showToast('Ingresa un monto de abono válido.', 'error');
+                    return;
+                }
+
+                if (amount > balance + 0.001) {
+                    showToast(`El abono no puede ser mayor a la deuda actual (${formatCurrency(balance)}).`, 'error');
+                    return;
+                }
+
+                const appliedAmount = Number(Math.min(balance, amount).toFixed(2));
+                const note = noteInput.value.trim() || 'Abono en tienda';
+
+                const updatedTransactions = [
+                    ...(client.transactions || []),
+                    {
+                        id: 'tx_' + Date.now(),
+                        type: 'abono',
+                        isoDate: getTodayIsoDate(),
+                        date: getFormattedDateTime(),
+                        note,
+                        total: appliedAmount
+                    }
+                ];
+
+                try {
+                    await updateDoc(doc(db, CLIENTS_COLLECTION, client.id), {
+                        transactions: updatedTransactions,
+                        updatedAt: serverTimestamp()
+                    });
+                    amountInput.value = '';
+                    noteInput.value = '';
+                    updatePaymentRemainingPreview();
+                    showToast(`Abono de ${formatCurrency(appliedAmount)} registrado para ${client.name}`);
+                } catch (err) {
+                    showToast('Error al registrar abono en Firestore: ' + err.message, 'error');
+                }
+            }
+
+            // =================================================================
+            // TAB 3: INFORME DETALLADO
+            // =================================================================
+            function buildRunningHistory(client) {
+                let running = 0;
+                return (client.transactions || []).map(tx => {
+                    if (tx.type === 'fiado') {
+                        running = Number((running + tx.total).toFixed(2));
+                    } else {
+                        running = Math.max(0, Number((running - tx.total).toFixed(2)));
+                    }
+                    return {
+                        ...tx,
+                        runningBalance: running
+                    };
+                });
+            }
+
+            function renderReportSection() {
+                const client = getSelectedClient();
+                if (!client) return;
+
+                const { totalFiado, totalAbono, balance } = getClientSummary(client);
+                document.getElementById('report-total-fiado').textContent = formatCurrency(totalFiado);
+                document.getElementById('report-total-abono').textContent = formatCurrency(totalAbono);
+                document.getElementById('report-saldo-pendiente').textContent = formatCurrency(balance);
+
+                document.getElementById('print-client-name').textContent = client.name;
+                document.getElementById('print-report-date').textContent = getFormattedDateTime();
+
+                const container = document.getElementById('report-history-container');
+                const historyWithBalance = buildRunningHistory(client).reverse();
+
+                if (historyWithBalance.length === 0) {
+                    container.innerHTML = `
+                        <div class="p-8 text-center text-slate-400 text-sm border border-dashed border-slate-200 rounded-2xl">
+                            Este cliente aún no tiene movimientos registrados.
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = historyWithBalance.map(tx => {
+                    if (tx.type === 'fiado') {
+                        const itemsHtml = (tx.items || []).map(item => `
+                            <li class="flex justify-between text-xs text-slate-600 py-0.5">
+                                <span>• ${escapeHtml(item.desc)}</span>
+                                <span class="font-semibold">${formatCurrency(item.price)}</span>
+                            </li>
+                        `).join('');
+
+                        return `
+                            <div class="p-3.5 rounded-2xl border border-slate-200 bg-white">
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800">FIADO (+)</span>
+                                    <span class="text-[11px] text-slate-400">${escapeHtml(tx.date)}</span>
+                                </div>
+                                <ul class="my-1.5 pl-1 border-l-2 border-amber-300 space-y-0.5">
+                                    ${itemsHtml}
+                                </ul>
+                                <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                                    <span class="text-slate-500">Saldo acumulado tras compra: <strong class="text-slate-800">${formatCurrency(tx.runningBalance)}</strong></span>
+                                    <span class="font-extrabold text-rose-600 text-sm">+ ${formatCurrency(tx.total)}</span>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        return `
+                            <div class="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/50">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800">ABONO / PAGO (-)</span>
+                                    <span class="text-[11px] text-slate-400">${escapeHtml(tx.date)}</span>
+                                </div>
+                                <p class="text-xs text-slate-700 font-medium">${escapeHtml(tx.note || 'Pago registrado')}</p>
+                                <div class="mt-2 pt-2 border-t border-emerald-200/60 flex items-center justify-between text-xs">
+                                    <span class="text-slate-600">Saldo restante: <strong class="text-slate-900">${formatCurrency(tx.runningBalance)}</strong></span>
+                                    <span class="font-extrabold text-emerald-700 text-sm">- ${formatCurrency(tx.total)}</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }).join('');
+            }
+
+            function copyWhatsAppReport() {
+                const client = getSelectedClient();
+                if (!client) return;
+
+                const { totalFiado, totalAbono, balance } = getClientSummary(client);
+                let msg = `*CUADERNO DIGITAL - ESTADO DE CUENTA*\n`;
+                msg += `Cliente: *${client.name}*\n`;
+                msg += `Fecha: ${getFormattedDateTime()}\n`;
+                msg += `-----------------------------\n`;
+
+                (client.transactions || []).forEach(tx => {
+                    if (tx.type === 'fiado') {
+                        msg += `📅 ${tx.date} | *FIADO: ${formatCurrency(tx.total)}*\n`;
+                        (tx.items || []).forEach(i => {
+                            msg += `   - ${i.desc}: ${formatCurrency(i.price)}\n`;
+                        });
+                    } else {
+                        msg += `✅ ${tx.date} | *ABONO: -${formatCurrency(tx.total)}* (${tx.note || 'Pago'})\n`;
+                    }
+                });
+
+                msg += `-----------------------------\n`;
+                msg += `Total Fiado: ${formatCurrency(totalFiado)}\n`;
+                msg += `Total Abonado: ${formatCurrency(totalAbono)}\n`;
+                msg += `*DEUDA PENDIENTE ACTUAL: ${formatCurrency(balance)}*`;
+
+                copyTextToClipboard(msg, 'Informe copiado listo para pegar en WhatsApp');
+            }
+
+            // =================================================================
+            // VISTA CLIENTE (LOGIN CON NOMBRE + PIN Y DASHBOARD)
+            // =================================================================
+            function updateClientDatalist() {
+                const datalist = document.getElementById('client-names-datalist');
+                if (!datalist) return;
+                datalist.innerHTML = clientsData
+                    .map(c => `<option value="${escapeHtml(c.name)}"></option>`)
+                    .join('');
+            }
+
+            function renderPortalNameSuggestions() {
+                const input = document.getElementById('input-portal-name');
+                const dropdown = document.getElementById('portal-name-dropdown');
+                const query = normalizeText(input.value);
+
+                if (!query) {
+                    dropdown.classList.add('hidden');
+                    return;
+                }
+
+                const matches = clientsData.filter(c => normalizeText(c.name).includes(query));
+                if (matches.length === 0) {
+                    dropdown.classList.add('hidden');
+                    return;
+                }
+
+                dropdown.innerHTML = matches.map(c => `
+                    <button type="button" data-pick-name="${escapeHtml(c.name)}" class="portal-suggestion-btn w-full text-left px-4 py-2.5 hover:bg-emerald-50 text-sm font-bold text-slate-800 flex items-center justify-between">
+                        <span>${escapeHtml(c.name)}</span>
+                        <span class="text-[11px] text-emerald-600 font-semibold">Elegir</span>
+                    </button>
+                `).join('');
+                dropdown.classList.remove('hidden');
+            }
+
+            async function attemptClientPortalLogin(nameInput, pinInput) {
+                const normName = normalizeText(nameInput);
+                const cleanPin = String(pinInput || '').trim();
+
+                // Si aún no se han cargado clientes en memoria, intentar leer colección pública si las reglas lo permiten
+                if (clientsData.length === 0) {
+                    try {
+                        const snap = await getDocs(collection(db, CLIENTS_COLLECTION));
+                        clientsData = snap.docs.map(docSnap => {
+                            const d = docSnap.data() || {};
+                            return {
+                                id: docSnap.id,
+                                name: d.name || '',
+                                pin: String(d.pin || ''),
+                                phone: String(d.phone || ''),
+                                transactions: Array.isArray(d.transactions) ? d.transactions : []
+                            };
+                        });
+                    } catch (_) {
+                        // Mantener datos en memoria si existen
+                    }
+                }
+
+                const matches = clientsData.filter(
+                    c => normalizeText(c.name) === normName && String(c.pin) === cleanPin
+                );
+
+                if (matches.length === 0) {
+                    showToast('Nombre o PIN incorrectos. Verifica tus datos.', 'error');
+                    return;
+                }
+
+                if (matches.length > 1) {
+                    showToast('Existen dos clientes con el mismo nombre y PIN. Consulta en tienda.', 'error');
+                    return;
+                }
+
+                loggedPortalClientId = matches[0].id;
+                document.getElementById('input-portal-name').value = '';
+                document.getElementById('input-portal-pin').value = '';
+                document.getElementById('portal-name-dropdown').classList.add('hidden');
+
+                document.getElementById('client-login-card').classList.add('hidden');
+                document.getElementById('client-dashboard-card').classList.remove('hidden');
+                renderClientPortalDashboard();
+            }
+
+            function renderClientPortalDashboard() {
+                const client = clientsData.find(c => c.id === loggedPortalClientId);
+                if (!client) {
+                    logoutClientPortal();
+                    return;
+                }
+
+                const { balance } = getClientSummary(client);
+                document.getElementById('portal-greeting-name').textContent = client.name;
+                const debtEl = document.getElementById('portal-total-debt');
+                const subEl = document.getElementById('portal-debt-subtitle');
+
+                if (balance <= 0) {
+                    debtEl.textContent = 'S/ 0.00';
+                    debtEl.className = 'text-3xl sm:text-4xl font-extrabold text-emerald-300 mt-1';
+                    subEl.textContent = 'Sin deuda pendiente. ¡Gracias por estar al día!';
+                } else {
+                    debtEl.textContent = formatCurrency(balance);
+                    debtEl.className = 'text-3xl sm:text-4xl font-extrabold text-amber-300 mt-1';
+                    subEl.textContent = 'Detalle completo de cada producto fiado y tus pagos realizados.';
+                }
+
+                const historyContainer = document.getElementById('portal-history-container');
+                const history = buildRunningHistory(client).reverse();
+
+                if (history.length === 0) {
+                    historyContainer.innerHTML = `
+                        <p class="text-center text-xs text-slate-400 py-6">No tienes movimientos registrados todavía.</p>
+                    `;
+                    return;
+                }
+
+                historyContainer.innerHTML = history.map(tx => {
+                    if (tx.type === 'fiado') {
+                        const itemsList = (tx.items || []).map(i => `
+                            <li class="flex justify-between text-xs text-slate-600 py-0.5">
+                                <span>• ${escapeHtml(i.desc)}</span>
+                                <span class="font-semibold">${formatCurrency(i.price)}</span>
+                            </li>
+                        `).join('');
+
+                        return `
+                            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800">COMPRA FIADA</span>
+                                    <span class="text-[11px] text-slate-400">${escapeHtml(tx.date)}</span>
+                                </div>
+                                <ul class="my-1.5 pl-2 border-l-2 border-amber-400">
+                                    ${itemsList}
+                                </ul>
+                                <div class="mt-2 pt-2 border-t border-slate-200/70 flex justify-between items-center text-xs">
+                                    <span class="text-slate-500">Acumulado: <strong>${formatCurrency(tx.runningBalance)}</strong></span>
+                                    <span class="font-extrabold text-rose-600 text-sm">+ ${formatCurrency(tx.total)}</span>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        return `
+                            <div class="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/70">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-200 text-emerald-900">PAGO / ABONO</span>
+                                    <span class="text-[11px] text-slate-400">${escapeHtml(tx.date)}</span>
+                                </div>
+                                <p class="text-xs font-medium text-slate-700">${escapeHtml(tx.note || 'Abono realizado')}</p>
+                                <div class="mt-2 pt-2 border-t border-emerald-200/70 flex justify-between items-center text-xs">
+                                    <span class="text-slate-600">Saldo restante: <strong>${formatCurrency(tx.runningBalance)}</strong></span>
+                                    <span class="font-extrabold text-emerald-700 text-sm">- ${formatCurrency(tx.total)}</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }).join('');
+            }
+
+            function logoutClientPortal() {
+                loggedPortalClientId = null;
+                document.getElementById('client-dashboard-card').classList.add('hidden');
+                document.getElementById('client-login-card').classList.remove('hidden');
+            }
+
+            // =================================================================
+            // CAMBIO DE ROLES Y PESTAÑAS
+            // =================================================================
+            function switchViewRole(role) {
+                currentRole = role;
+                const viewOwner = document.getElementById('view-owner');
+                const viewClient = document.getElementById('view-client');
+                const btnOwner = document.getElementById('btn-role-owner');
+                const btnClient = document.getElementById('btn-role-client');
+
+                if (role === 'owner') {
+                    viewOwner.classList.remove('hidden');
+                    viewClient.classList.add('hidden');
+                    btnOwner.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 bg-emerald-600 text-white shadow';
+                    btnClient.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white';
+                    updateOwnerAuthVisibility();
+                } else {
+                    viewOwner.classList.add('hidden');
+                    viewClient.classList.remove('hidden');
+                    btnClient.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 bg-emerald-600 text-white shadow';
+                    btnOwner.className = 'flex-1 md:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white';
+                    updateClientDatalist();
+                    if (loggedPortalClientId) {
+                        renderClientPortalDashboard();
+                    }
+                }
+            }
+
+            function switchWorkspaceTab(tabName) {
+                activeTab = tabName;
+                const panels = {
+                    fiado: document.getElementById('panel-tab-fiado'),
+                    abono: document.getElementById('panel-tab-abono'),
+                    informe: document.getElementById('panel-tab-informe')
+                };
+
+                Object.keys(panels).forEach(key => {
+                    if (key === tabName) {
+                        panels[key].classList.remove('hidden');
+                    } else {
+                        panels[key].classList.add('hidden');
+                    }
+                });
+
+                document.querySelectorAll('.workspace-tab-btn').forEach(btn => {
+                    const isThis = btn.getAttribute('data-tab') === tabName;
+                    btn.className = isThis
+                        ? 'workspace-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white text-emerald-700 shadow-sm border border-slate-200'
+                        : 'workspace-tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-white/70';
+                });
+
+                if (tabName === 'abono') renderPaymentSection();
+                if (tabName === 'informe') renderReportSection();
+            }
+
+            // =================================================================
+            // INICIALIZACIÓN Y EVENTOS
+            // =================================================================
+            function initApp() {
+                // Escuchar estado de Firebase Auth
+                onAuthStateChanged(auth, async (user) => {
+                    if (user && user.uid === ADMIN_UID) {
+                        isAdminAuthenticated = true;
+                        document.getElementById('owner-login-error').classList.add('hidden');
+                        setSyncStatus('Admin autenticado • Conectando Firestore...');
+                        try {
+                            await seedDemoClientsIfEmpty();
+                            startClientsRealtimeListener();
+                        } catch (err) {
+                            setSyncStatus('Error al inicializar Firestore', true);
+                            showToast('Revisa las reglas de Firestore: ' + err.message, 'error');
+                        }
+                    } else {
+                        isAdminAuthenticated = false;
+                        if (unsubscribeClientsSnapshot) {
+                            unsubscribeClientsSnapshot();
+                            unsubscribeClientsSnapshot = null;
+                        }
+                        if (user && user.uid !== ADMIN_UID) {
+                            const errBox = document.getElementById('owner-login-error');
+                            errBox.textContent = `Tu cuenta no coincide con el UID administrador autorizado (${ADMIN_UID}).`;
+                            errBox.classList.remove('hidden');
+                            setSyncStatus('UID no autorizado', true);
+                        } else {
+                            setSyncStatus('Sesión cerrada');
+                        }
+                    }
+                    updateOwnerAuthVisibility();
+                });
+
+                // Login Administrador
+                document.getElementById('form-owner-login').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const email = document.getElementById('input-admin-email').value.trim();
+                    const pass = document.getElementById('input-admin-password').value;
+                    const errBox = document.getElementById('owner-login-error');
+                    const submitBtn = document.getElementById('btn-owner-login-submit');
+
+                    errBox.classList.add('hidden');
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Verificando...';
+
+                    try {
+                        await signInWithEmailAndPassword(auth, email, pass);
+                        document.getElementById('input-admin-password').value = '';
+                    } catch (err) {
+                        errBox.textContent = 'Error de acceso: ' + err.message;
+                        errBox.classList.remove('hidden');
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Iniciar Sesión en Tienda';
+                    }
+                });
+
+                // Cerrar sesión Administrador
+                const handleAdminLogout = async () => {
+                    await signOut(auth);
+                    showToast('Sesión de administrador cerrada');
+                };
+                document.getElementById('btn-owner-logout-desktop').addEventListener('click', handleAdminLogout);
+                document.getElementById('btn-owner-logout-mobile').addEventListener('click', handleAdminLogout);
+
+                // Cambio de rol (Modo Tienda / Vista Cliente)
+                document.getElementById('btn-role-owner').addEventListener('click', () => switchViewRole('owner'));
+                document.getElementById('btn-role-client').addEventListener('click', () => switchViewRole('client'));
+
+                // Reiniciar Demo en Firestore
+                const openResetModal = () => {
+                    if (!isAdminAuthenticated) {
+                        showToast('Inicia sesión como administrador para reiniciar datos', 'error');
+                        return;
+                    }
+                    const modal = document.getElementById('modal-reset-demo');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                };
+                const closeResetModal = () => {
+                    const modal = document.getElementById('modal-reset-demo');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                };
+                document.getElementById('btn-reset-desktop').addEventListener('click', openResetModal);
+                document.getElementById('btn-reset-mobile').addEventListener('click', openResetModal);
+                document.getElementById('btn-cancel-reset').addEventListener('click', closeResetModal);
+                document.getElementById('btn-confirm-reset').addEventListener('click', async () => {
+                    try {
+                        await resetDemoDataInFirestore();
+                        currentBasket = [];
+                        loggedPortalClientId = null;
+                        logoutClientPortal();
+                        closeResetModal();
+                        showToast('Datos de demostración restaurados en Firestore');
+                    } catch (err) {
+                        showToast('Error al reiniciar datos: ' + err.message, 'error');
+                    }
+                });
+
+                // Buscador y selección de cliente
+                document.getElementById('input-search-client').addEventListener('input', renderClientDirectory);
+                document.getElementById('client-list-container').addEventListener('click', (e) => {
+                    const btn = e.target.closest('.client-row-btn');
+                    if (btn) {
+                        selectClient(btn.getAttribute('data-client-id'));
+                    }
+                });
+
+                // Copiar acceso del cliente
+                document.getElementById('btn-copy-access').addEventListener('click', () => {
+                    const client = getSelectedClient();
+                    if (!client) return;
+                    const msg = `Hola ${client.name}, consulta tu deuda en Cuaderno Digital con:\n• Nombre: ${client.name}\n• PIN: ${client.pin}`;
+                    copyTextToClipboard(msg, `Acceso de ${client.name} (PIN: ${client.pin}) copiado`);
+                });
+
+                // Pestañas del espacio de trabajo
+                document.querySelectorAll('.workspace-tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        switchWorkspaceTab(btn.getAttribute('data-tab'));
+                    });
+                });
+
+                // Formulario agregar producto a la lista
+                document.getElementById('form-add-basket-item').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const descInput = document.getElementById('input-item-desc');
+                    const amountInput = document.getElementById('input-item-amount');
+                    addItemToBasket(descInput.value, amountInput.value);
+                    descInput.value = '';
+                    amountInput.value = '';
+                    descInput.focus();
+                });
+
+                // Chips rápidos de productos
+                document.querySelectorAll('.quick-chip-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const desc = btn.getAttribute('data-quick-desc');
+                        const price = Number(btn.getAttribute('data-quick-price'));
+                        addItemToBasket(desc, price);
+                    });
+                });
+
+                // Quitar ítem individual o vaciar lista
+                document.getElementById('basket-list-container').addEventListener('click', (e) => {
+                    const btn = e.target.closest('.remove-basket-item-btn');
+                    if (btn) {
+                        const index = Number(btn.getAttribute('data-remove-index'));
+                        currentBasket.splice(index, 1);
+                        renderBasketSection();
+                    }
+                });
+
+                document.getElementById('btn-clear-basket').addEventListener('click', () => {
+                    currentBasket = [];
+                    renderBasketSection();
+                });
+
+                // Guardar Fiado
+                document.getElementById('btn-save-fiado').addEventListener('click', saveFiadoToClient);
+
+                // Abonos / Pagos
+                document.getElementById('input-payment-amount').addEventListener('input', updatePaymentRemainingPreview);
+                document.getElementById('btn-pay-half').addEventListener('click', () => {
+                    const client = getSelectedClient();
+                    if (!client) return;
+                    const { balance } = getClientSummary(client);
+                    document.getElementById('input-payment-amount').value = (balance / 2).toFixed(2);
+                    updatePaymentRemainingPreview();
+                });
+                document.getElementById('btn-pay-all').addEventListener('click', () => {
+                    const client = getSelectedClient();
+                    if (!client) return;
+                    const { balance } = getClientSummary(client);
+                    document.getElementById('input-payment-amount').value = balance.toFixed(2);
+                    updatePaymentRemainingPreview();
+                });
+                document.getElementById('form-register-payment').addEventListener('submit', handleConfirmPayment);
+
+                // Informe: WhatsApp e Impresión
+                document.getElementById('btn-copy-whatsapp').addEventListener('click', copyWhatsAppReport);
+                document.getElementById('btn-print-report').addEventListener('click', () => window.print());
+
+                // Modal Nuevo Cliente
+                const openNewClientModal = () => {
+                    const modal = document.getElementById('modal-new-client');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    document.getElementById('input-new-client-name').focus();
+                };
+                const closeNewClientModal = () => {
+                    const modal = document.getElementById('modal-new-client');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                };
+
+                document.getElementById('btn-open-new-client').addEventListener('click', openNewClientModal);
+                document.getElementById('btn-close-new-client').addEventListener('click', closeNewClientModal);
+                document.getElementById('btn-cancel-new-client').addEventListener('click', closeNewClientModal);
+
+                document.getElementById('form-new-client').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('input-new-client-name').value.trim();
+                    const phone = document.getElementById('input-new-client-phone').value.trim();
+                    const pin = document.getElementById('input-new-client-pin').value.trim();
+
+                    if (!name || !/^\d{4}$/.test(pin)) {
+                        showToast('Ingresa el nombre y un PIN numérico de 4 dígitos.', 'error');
+                        return;
+                    }
+
+                    const isDuplicate = clientsData.some(
+                        c => normalizeText(c.name) === normalizeText(name) && String(c.pin) === pin
+                    );
+                    if (isDuplicate) {
+                        showToast(`Ya existe "${name}" con el PIN ${pin}. Usa otro PIN.`, 'error');
+                        return;
+                    }
+
+                    const newClient = {
+                        id: 'c_' + Date.now(),
+                        name,
+                        pin,
+                        phone,
+                        transactions: []
+                    };
+
+                    try {
+                        await saveClientDoc(newClient);
+                        selectedClientId = newClient.id;
+                        document.getElementById('input-new-client-name').value = '';
+                        document.getElementById('input-new-client-phone').value = '';
+                        document.getElementById('input-new-client-pin').value = '';
+                        closeNewClientModal();
+                        showToast(`Cliente ${name} guardado en Firestore`);
+                    } catch (err) {
+                        showToast('Error al guardar cliente: ' + err.message, 'error');
+                    }
+                });
+
+                // Vista Cliente: sugerencias, login, botones demo y logout
+                const portalNameInput = document.getElementById('input-portal-name');
+                portalNameInput.addEventListener('input', renderPortalNameSuggestions);
+                portalNameInput.addEventListener('focus', renderPortalNameSuggestions);
+
+                document.getElementById('portal-name-dropdown').addEventListener('click', (e) => {
+                    const btn = e.target.closest('.portal-suggestion-btn');
+                    if (btn) {
+                        portalNameInput.value = btn.getAttribute('data-pick-name');
+                        document.getElementById('portal-name-dropdown').classList.add('hidden');
+                        document.getElementById('input-portal-pin').focus();
+                    }
+                });
+
+                document.addEventListener('click', (e) => {
+                    const dropdown = document.getElementById('portal-name-dropdown');
+                    if (dropdown && !portalNameInput.contains(e.target) && !dropdown.contains(e.target)) {
+                        dropdown.classList.add('hidden');
+                    }
+                });
+
+                document.getElementById('form-client-login').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    attemptClientPortalLogin(
+                        document.getElementById('input-portal-name').value,
+                        document.getElementById('input-portal-pin').value
+                    );
+                });
+
+                document.querySelectorAll('.demo-login-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const demoName = btn.getAttribute('data-demo-name');
+                        const demoPin = btn.getAttribute('data-demo-pin');
+                        document.getElementById('input-portal-name').value = demoName;
+                        document.getElementById('input-portal-pin').value = demoPin;
+                        attemptClientPortalLogin(demoName, demoPin);
+                    });
+                });
+
+                document.getElementById('btn-portal-logout').addEventListener('click', logoutClientPortal);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
 </body>
 </html>
