@@ -66,18 +66,15 @@
                     </div>
                 </div>
 
-                <!-- Botones Reiniciar / Salir en móvil -->
+                <!-- Botón Salir en móvil -->
                 <div class="flex items-center gap-1.5 md:hidden">
                     <button type="button" id="btn-owner-logout-mobile" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs font-semibold border border-rose-700/50 transition">
                         Salir
                     </button>
-                    <button type="button" id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition">
-                        Reiniciar Demo
-                    </button>
                 </div>
             </div>
 
-            <!-- Controles de Navegación y Reinicio -->
+            <!-- Controles de Navegación -->
             <div class="flex items-center gap-2 self-stretch md:self-auto">
                 <div class="flex flex-1 md:flex-initial bg-slate-800 p-1 rounded-xl border border-slate-700">
                     <button type="button" id="btn-role-owner" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 bg-emerald-600 text-white shadow">
@@ -96,13 +93,6 @@
 
                 <button type="button" id="btn-owner-logout-desktop" class="hidden md:flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-900/50 hover:bg-rose-800/70 text-rose-200 text-xs font-semibold border border-rose-700/50 transition">
                     <span>Cerrar Sesión</span>
-                </button>
-
-                <button type="button" id="btn-reset-desktop" class="hidden md:flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-                    </svg>
-                    <span>Reiniciar Demo</span>
                 </button>
             </div>
         </div>
@@ -230,19 +220,19 @@
                 <section class="lg:col-span-7">
                     <!-- Estado sin cliente seleccionado -->
                     <div id="empty-client-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-sm">
-                        <h3 class="font-bold text-slate-800 text-lg">Selecciona un cliente</h3>
-                        <p class="text-sm text-slate-500 mt-1">Haz clic en un cliente de la lista izquierda para registrar fiados, abonos o ver su informe.</p>
+                        <h3 class="font-bold text-slate-800 text-lg">Selecciona o registra un cliente</h3>
+                        <p class="text-sm text-slate-500 mt-1">Haz clic en un cliente de la lista izquierda o usa "+ Nuevo Cliente" para comenzar.</p>
                     </div>
 
                     <!-- Panel Activo -->
-                    <div id="active-client-workspace" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden fade-in">
+                    <div id="active-client-workspace" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden fade-in">
 
                         <!-- Cabecera del Cliente Seleccionado -->
                         <div class="p-5 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span id="header-client-access" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/15 text-emerald-300">
-                                        Acceso: Nombre: Carlos Pérez | PIN: 1234
+                                        Acceso
                                     </span>
                                     <button type="button" id="btn-copy-access" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 transition flex items-center gap-1">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -251,13 +241,13 @@
                                         <span>Copiar acceso</span>
                                     </button>
                                 </div>
-                                <h2 id="header-client-name" class="text-xl sm:text-2xl font-extrabold mt-1.5">Carlos Pérez</h2>
-                                <p id="header-client-phone" class="text-xs text-slate-300 mt-0.5">Tel / WhatsApp: 987654321</p>
+                                <h2 id="header-client-name" class="text-xl sm:text-2xl font-extrabold mt-1.5"></h2>
+                                <p id="header-client-phone" class="text-xs text-slate-300 mt-0.5"></p>
                             </div>
 
                             <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-4 py-3 border border-white/10 text-left sm:text-right shrink-0">
                                 <p class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">Deuda Actual Acumulada</p>
-                                <p id="header-client-debt" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-0.5">S/ 15.00</p>
+                                <p id="header-client-debt" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-0.5">S/ 0.00</p>
                             </div>
                         </div>
 
@@ -300,7 +290,7 @@
                                 </div>
                             </form>
 
-                            <!-- Chips rápidos de prueba -->
+                            <!-- Chips rápidos -->
                             <div class="mt-3 flex flex-wrap items-center gap-1.5">
                                 <span class="text-[11px] text-slate-400 font-semibold mr-1">Agregar rápido:</span>
                                 <button type="button" data-quick-desc="Papa" data-quick-price="2.00" class="quick-chip-btn px-2.5 py-1 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 rounded-lg text-xs font-semibold transition">+ Papa S/ 2.00</button>
@@ -325,7 +315,7 @@
                             <div class="mt-5 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4">
                                 <div class="flex items-center justify-between text-sm text-slate-600 mb-1">
                                     <span>Deuda anterior:</span>
-                                    <span id="summary-prev-debt" class="font-semibold">S/ 15.00</span>
+                                    <span id="summary-prev-debt" class="font-semibold">S/ 0.00</span>
                                 </div>
                                 <div class="flex items-center justify-between text-sm text-emerald-700 font-bold mb-2 pb-2 border-b border-emerald-200">
                                     <span>+ Subtotal de esta compra:</span>
@@ -333,7 +323,7 @@
                                 </div>
                                 <div class="flex items-center justify-between text-base sm:text-lg font-extrabold text-slate-900 mb-4">
                                     <span>Nueva Deuda Total:</span>
-                                    <span id="summary-new-total-debt" class="text-emerald-700">S/ 15.00</span>
+                                    <span id="summary-new-total-debt" class="text-emerald-700">S/ 0.00</span>
                                 </div>
 
                                 <button type="button" id="btn-save-fiado" disabled class="w-full py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-[0.99] text-white font-extrabold text-sm sm:text-base rounded-xl shadow-md transition">
@@ -360,7 +350,7 @@
                                 <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
                                     <div class="flex justify-between items-center mb-3">
                                         <span class="text-xs font-bold uppercase text-slate-500">Deuda Actual</span>
-                                        <span id="payment-current-debt-label" class="text-lg font-extrabold text-rose-600">S/ 15.00</span>
+                                        <span id="payment-current-debt-label" class="text-lg font-extrabold text-rose-600">S/ 0.00</span>
                                     </div>
 
                                     <label for="input-payment-amount" class="block text-xs font-bold text-slate-700 mb-1.5">Monto que paga / abona (S/)</label>
@@ -391,7 +381,7 @@
                                         <p class="text-xs font-bold text-blue-900 uppercase">Saldo Restante después del pago</p>
                                         <p class="text-[11px] text-blue-700">Se actualizará automáticamente al confirmar</p>
                                     </div>
-                                    <p id="payment-remaining-preview" class="text-2xl font-extrabold text-blue-900">S/ 15.00</p>
+                                    <p id="payment-remaining-preview" class="text-2xl font-extrabold text-blue-900">S/ 0.00</p>
                                 </div>
 
                                 <button type="submit" id="btn-confirm-payment" class="w-full py-3.5 px-5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-[0.99] text-white font-extrabold text-sm sm:text-base rounded-xl shadow-md transition">
@@ -475,7 +465,7 @@
             <form id="form-client-login" class="mt-6 space-y-4">
                 <div class="relative">
                     <label for="input-portal-name" class="block text-xs font-bold text-slate-700 mb-1.5">Nombre Completo *</label>
-                    <input type="text" id="input-portal-name" list="client-names-datalist" autocomplete="off" required placeholder="Ej. Carlos Pérez" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-2xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="text" id="input-portal-name" list="client-names-datalist" autocomplete="off" required placeholder="Ingresa tu nombre completo" class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-2xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     <datalist id="client-names-datalist"></datalist>
                     <!-- Desplegable interactivo de sugerencias -->
                     <div id="portal-name-dropdown" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl z-30 max-h-44 overflow-y-auto divide-y divide-slate-100"></div>
@@ -490,21 +480,6 @@
                     Consultar Mi Cuenta
                 </button>
             </form>
-
-            <!-- Botones rápidos de demo -->
-            <div class="mt-6 pt-5 border-t border-slate-100">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center mb-2.5">Accesos rápidos de prueba:</p>
-                <div class="space-y-2">
-                    <button type="button" data-demo-name="Carlos Pérez" data-demo-pin="1234" class="demo-login-btn w-full px-3.5 py-2.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 rounded-xl text-xs font-bold border border-slate-200 transition flex items-center justify-between">
-                        <span>Entrar como Carlos Pérez</span>
-                        <span class="font-mono bg-white px-2 py-0.5 rounded border border-slate-200">PIN: 1234</span>
-                    </button>
-                    <button type="button" data-demo-name="María Gómez" data-demo-pin="5678" class="demo-login-btn w-full px-3.5 py-2.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 rounded-xl text-xs font-bold border border-slate-200 transition flex items-center justify-between">
-                        <span>Entrar como María Gómez</span>
-                        <span class="font-mono bg-white px-2 py-0.5 rounded border border-slate-200">PIN: 5678</span>
-                    </button>
-                </div>
-            </div>
         </div>
 
         <!-- Dashboard del Cliente Autenticado -->
@@ -513,7 +488,7 @@
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <p class="text-xs text-slate-400">Hola,</p>
-                        <h2 id="portal-greeting-name" class="text-xl font-extrabold">Carlos Pérez</h2>
+                        <h2 id="portal-greeting-name" class="text-xl font-extrabold"></h2>
                     </div>
                     <button type="button" id="btn-portal-logout" class="px-3.5 py-1.5 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-slate-200 transition">
                         Cerrar Sesión
@@ -522,7 +497,7 @@
 
                 <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
                     <p class="text-xs uppercase tracking-wider text-slate-300 font-bold">Deuda Total Acumulada hasta la fecha</p>
-                    <p id="portal-total-debt" class="text-3xl sm:text-4xl font-extrabold text-amber-300 mt-1">S/ 15.00</p>
+                    <p id="portal-total-debt" class="text-3xl sm:text-4xl font-extrabold text-amber-300 mt-1">S/ 0.00</p>
                     <p id="portal-debt-subtitle" class="text-xs text-slate-300 mt-1.5">Revisa el detalle de tus productos y abonos abajo.</p>
                 </div>
             </div>
@@ -581,24 +556,6 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL: REINICIAR DEMO                                                 -->
-    <!-- ===================================================================== -->
-    <div id="modal-reset-demo" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center fade-in">
-            <h3 class="text-lg font-extrabold text-slate-900">¿Reiniciar datos de prueba?</h3>
-            <p class="text-xs text-slate-500 mt-1.5">Se restaurarán los clientes iniciales (Carlos Pérez, María Gómez y José Quispe) en Firestore.</p>
-            <div class="mt-5 flex gap-2">
-                <button type="button" id="btn-cancel-reset" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl">
-                    Cancelar
-                </button>
-                <button type="button" id="btn-confirm-reset" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-xl">
-                    Sí, reiniciar
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
     <!-- LÓGICA JAVASCRIPT + FIREBASE AUTH & CLOUD FIRESTORE                 -->
     <!-- ===================================================================== -->
     <script type="module">
@@ -616,7 +573,6 @@
             getDocs,
             setDoc,
             updateDoc,
-            deleteDoc,
             onSnapshot,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -659,84 +615,6 @@
                 hours = hours % 12;
                 hours = hours ? hours : 12;
                 return `${day}/${month}/${year}, ${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
-            }
-
-            // Datos iniciales precargados
-            function createInitialClients() {
-                return [
-                    {
-                        id: 'c_carlos',
-                        name: 'Carlos Pérez',
-                        pin: '1234',
-                        phone: '987654321',
-                        transactions: [
-                            {
-                                id: 'tx_101',
-                                type: 'fiado',
-                                isoDate: '2026-11-26',
-                                date: '26/11/2026, 09:15 a. m.',
-                                items: [
-                                    { desc: 'Arroz 3kg', price: 12.00 },
-                                    { desc: 'Pan', price: 3.00 }
-                                ],
-                                total: 15.00
-                            }
-                        ]
-                    },
-                    {
-                        id: 'c_maria',
-                        name: 'María Gómez',
-                        pin: '5678',
-                        phone: '912345678',
-                        transactions: [
-                            {
-                                id: 'tx_201',
-                                type: 'fiado',
-                                isoDate: '2026-11-25',
-                                date: '25/11/2026, 04:30 p. m.',
-                                items: [
-                                    { desc: 'Pollo 1kg', price: 10.50 },
-                                    { desc: 'Aceite 1L', price: 8.00 }
-                                ],
-                                total: 18.50
-                            },
-                            {
-                                id: 'tx_202',
-                                type: 'abono',
-                                isoDate: '2026-11-27',
-                                date: '27/11/2026, 11:10 a. m.',
-                                note: 'Abonó en efectivo',
-                                total: 10.00
-                            }
-                        ]
-                    },
-                    {
-                        id: 'c_jose',
-                        name: 'José Quispe',
-                        pin: '1111',
-                        phone: '998877665',
-                        transactions: [
-                            {
-                                id: 'tx_301',
-                                type: 'fiado',
-                                isoDate: '2026-11-20',
-                                date: '20/11/2026, 08:20 a. m.',
-                                items: [
-                                    { desc: 'Leche evaporada x2', price: 8.00 }
-                                ],
-                                total: 8.00
-                            },
-                            {
-                                id: 'tx_302',
-                                type: 'abono',
-                                isoDate: '2026-11-22',
-                                date: '22/11/2026, 06:00 p. m.',
-                                note: 'Canceló total por Yape',
-                                total: 8.00
-                            }
-                        ]
-                    }
-                ];
             }
 
             let clientsData = [];
@@ -842,22 +720,6 @@
             // =================================================================
             // SINCRONIZACIÓN CON CLOUD FIRESTORE
             // =================================================================
-            async function seedDemoClientsIfEmpty() {
-                const snap = await getDocs(collection(db, CLIENTS_COLLECTION));
-                if (snap.empty) {
-                    const demoClients = createInitialClients();
-                    for (const c of demoClients) {
-                        await setDoc(doc(db, CLIENTS_COLLECTION, c.id), {
-                            name: c.name,
-                            pin: c.pin,
-                            phone: c.phone,
-                            transactions: c.transactions,
-                            updatedAt: serverTimestamp()
-                        });
-                    }
-                }
-            }
-
             function startClientsRealtimeListener() {
                 if (unsubscribeClientsSnapshot) {
                     unsubscribeClientsSnapshot();
@@ -916,24 +778,6 @@
                     },
                     { merge: true }
                 );
-            }
-
-            async function resetDemoDataInFirestore() {
-                const existing = await getDocs(collection(db, CLIENTS_COLLECTION));
-                for (const d of existing.docs) {
-                    await deleteDoc(doc(db, CLIENTS_COLLECTION, d.id));
-                }
-                const demoClients = createInitialClients();
-                for (const c of demoClients) {
-                    await setDoc(doc(db, CLIENTS_COLLECTION, c.id), {
-                        name: c.name,
-                        pin: c.pin,
-                        phone: c.phone,
-                        transactions: c.transactions,
-                        updatedAt: serverTimestamp()
-                    });
-                }
-                selectedClientId = demoClients[0].id;
             }
 
             // =================================================================
@@ -1000,8 +844,8 @@
                 if (filtered.length === 0) {
                     container.innerHTML = `
                         <div class="p-8 text-center text-slate-400">
-                            <p class="text-sm font-semibold">No se encontraron clientes</p>
-                            <p class="text-xs mt-1">Intenta otro término o registra un nuevo cliente.</p>
+                            <p class="text-sm font-semibold">No hay clientes registrados</p>
+                            <p class="text-xs mt-1">Toca "+ Nuevo Cliente" para agregar tu primer cliente real.</p>
                         </div>
                     `;
                     return;
@@ -1419,7 +1263,6 @@
                 const normName = normalizeText(nameInput);
                 const cleanPin = String(pinInput || '').trim();
 
-                // Si aún no se han cargado clientes en memoria, intentar leer colección pública si las reglas lo permiten
                 if (clientsData.length === 0) {
                     try {
                         const snap = await getDocs(collection(db, CLIENTS_COLLECTION));
@@ -1601,14 +1444,12 @@
             // INICIALIZACIÓN Y EVENTOS
             // =================================================================
             function initApp() {
-                // Escuchar estado de Firebase Auth
                 onAuthStateChanged(auth, async (user) => {
                     if (user && user.uid === ADMIN_UID) {
                         isAdminAuthenticated = true;
                         document.getElementById('owner-login-error').classList.add('hidden');
                         setSyncStatus('Admin autenticado • Conectando Firestore...');
                         try {
-                            await seedDemoClientsIfEmpty();
                             startClientsRealtimeListener();
                         } catch (err) {
                             setSyncStatus('Error al inicializar Firestore', true);
@@ -1667,37 +1508,6 @@
                 // Cambio de rol (Modo Tienda / Vista Cliente)
                 document.getElementById('btn-role-owner').addEventListener('click', () => switchViewRole('owner'));
                 document.getElementById('btn-role-client').addEventListener('click', () => switchViewRole('client'));
-
-                // Reiniciar Demo en Firestore
-                const openResetModal = () => {
-                    if (!isAdminAuthenticated) {
-                        showToast('Inicia sesión como administrador para reiniciar datos', 'error');
-                        return;
-                    }
-                    const modal = document.getElementById('modal-reset-demo');
-                    modal.classList.remove('hidden');
-                    modal.classList.add('flex');
-                };
-                const closeResetModal = () => {
-                    const modal = document.getElementById('modal-reset-demo');
-                    modal.classList.add('hidden');
-                    modal.classList.remove('flex');
-                };
-                document.getElementById('btn-reset-desktop').addEventListener('click', openResetModal);
-                document.getElementById('btn-reset-mobile').addEventListener('click', openResetModal);
-                document.getElementById('btn-cancel-reset').addEventListener('click', closeResetModal);
-                document.getElementById('btn-confirm-reset').addEventListener('click', async () => {
-                    try {
-                        await resetDemoDataInFirestore();
-                        currentBasket = [];
-                        loggedPortalClientId = null;
-                        logoutClientPortal();
-                        closeResetModal();
-                        showToast('Datos de demostración restaurados en Firestore');
-                    } catch (err) {
-                        showToast('Error al reiniciar datos: ' + err.message, 'error');
-                    }
-                });
 
                 // Buscador y selección de cliente
                 document.getElementById('input-search-client').addEventListener('input', renderClientDirectory);
@@ -1840,7 +1650,7 @@
                     }
                 });
 
-                // Vista Cliente: sugerencias, login, botones demo y logout
+                // Vista Cliente: sugerencias, login y logout
                 const portalNameInput = document.getElementById('input-portal-name');
                 portalNameInput.addEventListener('input', renderPortalNameSuggestions);
                 portalNameInput.addEventListener('focus', renderPortalNameSuggestions);
@@ -1867,16 +1677,6 @@
                         document.getElementById('input-portal-name').value,
                         document.getElementById('input-portal-pin').value
                     );
-                });
-
-                document.querySelectorAll('.demo-login-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const demoName = btn.getAttribute('data-demo-name');
-                        const demoPin = btn.getAttribute('data-demo-pin');
-                        document.getElementById('input-portal-name').value = demoName;
-                        document.getElementById('input-portal-pin').value = demoPin;
-                        attemptClientPortalLogin(demoName, demoPin);
-                    });
                 });
 
                 document.getElementById('btn-portal-logout').addEventListener('click', logoutClientPortal);
