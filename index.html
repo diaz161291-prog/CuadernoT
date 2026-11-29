@@ -240,6 +240,12 @@
                                         </svg>
                                         <span>Copiar acceso</span>
                                     </button>
+                                    <button type="button" id="btn-open-delete-client" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/30 transition flex items-center gap-1">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                                        </svg>
+                                        <span>Eliminar cliente</span>
+                                    </button>
                                 </div>
                                 <h2 id="header-client-name" class="text-xl sm:text-2xl font-extrabold mt-1.5"></h2>
                                 <p id="header-client-phone" class="text-xs text-slate-300 mt-0.5"></p>
@@ -556,6 +562,24 @@
     </div>
 
     <!-- ===================================================================== -->
+    <!-- MODAL: ELIMINAR CLIENTE                                               -->
+    <!-- ===================================================================== -->
+    <div id="modal-delete-client" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center fade-in">
+            <h3 class="text-lg font-extrabold text-slate-900">¿Eliminar este cliente?</h3>
+            <p id="delete-client-warning-text" class="text-xs text-slate-500 mt-1.5">Se eliminará el cliente y todo su historial en Firestore.</p>
+            <div class="mt-5 flex gap-2">
+                <button type="button" id="btn-cancel-delete-client" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl">
+                    Cancelar
+                </button>
+                <button type="button" id="btn-confirm-delete-client" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-xl">
+                    Sí, eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- LÓGICA JAVASCRIPT + FIREBASE AUTH & CLOUD FIRESTORE                 -->
     <!-- ===================================================================== -->
     <script type="module">
@@ -573,6 +597,7 @@
             getDocs,
             setDoc,
             updateDoc,
+            deleteDoc,
             onSnapshot,
             serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -778,6 +803,10 @@
                     },
                     { merge: true }
                 );
+            }
+
+            async function deleteClientDoc(clientId) {
+                await deleteDoc(doc(db, CLIENTS_COLLECTION, clientId));
             }
 
             // =================================================================
@@ -1508,6 +1537,54 @@
                 // Cambio de rol (Modo Tienda / Vista Cliente)
                 document.getElementById('btn-role-owner').addEventListener('click', () => switchViewRole('owner'));
                 document.getElementById('btn-role-client').addEventListener('click', () => switchViewRole('client'));
+
+                // Modal Eliminar Cliente
+                const openDeleteClientModal = () => {
+                    const client = getSelectedClient();
+                    if (!client) return;
+                    const { balance } = getClientSummary(client);
+                    document.getElementById('delete-client-warning-text').textContent =
+                        `Se eliminará a "${client.name}" (saldo actual: ${formatCurrency(balance)}) y todo su historial en Firestore.`;
+                    const modal = document.getElementById('modal-delete-client');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                };
+                const closeDeleteClientModal = () => {
+                    const modal = document.getElementById('modal-delete-client');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                };
+
+                document.getElementById('btn-open-delete-client').addEventListener('click', openDeleteClientModal);
+                document.getElementById('btn-cancel-delete-client').addEventListener('click', closeDeleteClientModal);
+                document.getElementById('btn-confirm-delete-client').addEventListener('click', async () => {
+                    const client = getSelectedClient();
+                    if (!client) return;
+
+                    const confirmBtn = document.getElementById('btn-confirm-delete-client');
+                    confirmBtn.disabled = true;
+                    confirmBtn.textContent = 'Eliminando...';
+
+                    try {
+                        const deletedName = client.name;
+                        const deletedId = client.id;
+                        if (loggedPortalClientId === deletedId) {
+                            logoutClientPortal();
+                        }
+                        if (selectedClientId === deletedId) {
+                            selectedClientId = null;
+                        }
+                        currentBasket = [];
+                        await deleteClientDoc(deletedId);
+                        closeDeleteClientModal();
+                        showToast(`Cliente "${deletedName}" eliminado de Firestore`);
+                    } catch (err) {
+                        showToast('Error al eliminar cliente: ' + err.message, 'error');
+                    } finally {
+                        confirmBtn.disabled = false;
+                        confirmBtn.textContent = 'Sí, eliminar';
+                    }
+                });
 
                 // Buscador y selección de cliente
                 document.getElementById('input-search-client').addEventListener('input', renderClientDirectory);
